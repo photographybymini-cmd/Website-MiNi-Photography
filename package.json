@@ -11,6 +11,8 @@
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource/cormorant-garamond": "^5.2.11",
     "@fontsource/lato": "^5.2.7",
+    "altcha": "3.6.0",
+    "altcha-lib": "2.8.0",
     "astro": "^7.3.5",
     "gsap": "^3.15.0",
     "sharp": "^0.35.5"

@@ -21,14 +21,11 @@ import '../styles/kontakt.css';
       <div class="reveal reveal--delay-1">
         <form
           class="kontakt__form"
-          action="https://api.staticforms.xyz/submit"
+          action="/api/kontakt"
           method="POST"
           id="kontakt-form"
           novalidate
         >
-          <input type="hidden" name="accessKey" value="sf_923920d331a675ed981e15b8" />
-          <input type="hidden" name="replyTo" value="@" />
-          <input type="hidden" name="redirectTo" value="" id="sf-redirect" />
           <input type="text" name="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
 
           <div class="form-field">
@@ -81,6 +78,14 @@ import '../styles/kontakt.css';
               required
             ></textarea>
           </div>
+
+          <altcha-widget
+            class="kontakt__altcha"
+            challenge="/api/altcha"
+            auto="onfocus"
+            language="de"
+            configuration='{"hideLogo": true}'
+          ></altcha-widget>
 
           <button type="submit" class="kontakt__submit">
             Nachricht senden
@@ -145,17 +150,35 @@ import '../styles/kontakt.css';
 </section>
 
 <script>
+  import 'altcha';
+  import 'altcha/i18n/de';
+
   const form = document.getElementById('kontakt-form') as HTMLFormElement | null;
   const success = document.getElementById('kontakt-success');
+  const altcha = form?.querySelector('altcha-widget');
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!form.reportValidity()) return;
+
     const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const btnInhalt = btn.innerHTML;
     btn.disabled = true;
     btn.textContent = 'Wird gesendet…';
 
+    const fehler = () => {
+      btn.disabled = false;
+      btn.innerHTML = btnInhalt;
+      // Gelöste Aufgabe ist verbraucht, beim nächsten Versuch eine neue holen
+      altcha?.reset();
+      alert('Es ist ein Fehler aufgetreten. Bitte versuche es erneut.');
+    };
+
     try {
-      const res = await fetch('https://api.staticforms.xyz/submit', {
+      // Spamschutz abschließen, falls er beim Ausfüllen noch nicht fertig wurde
+      if (altcha && altcha.getState() !== 'verified') await altcha.verify();
+
+      const res = await fetch('/api/kontakt', {
         method: 'POST',
         body: new FormData(form),
       });
@@ -164,14 +187,10 @@ import '../styles/kontakt.css';
         form.style.display = 'none';
         if (success) success.classList.add('visible');
       } else {
-        btn.disabled = false;
-        btn.textContent = 'Nachricht senden';
-        alert('Es ist ein Fehler aufgetreten. Bitte versuche es erneut.');
+        fehler();
       }
     } catch {
-      btn.disabled = false;
-      btn.textContent = 'Nachricht senden';
-      alert('Es ist ein Fehler aufgetreten. Bitte versuche es erneut.');
+      fehler();
     }
   });
 </script>

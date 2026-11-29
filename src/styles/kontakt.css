@@ -327,3 +327,17 @@
     transition: none;
   }
 }
+
+/* Spamschutz (ALTCHA) an die Formularfarben angleichen */
+.kontakt__altcha {
+  --altcha-border-width: 1px;
+  --altcha-border-radius: 0;
+  --altcha-border-color: rgba(145, 124, 113, 0.3);
+  --altcha-color-base: transparent;
+  --altcha-color-base-content: var(--color-ink);
+  --altcha-checkbox-border-color: var(--color-clay);
+  --altcha-color-primary: var(--color-clay);
+  --altcha-color-success: var(--color-clay);
+  font-family: var(--font-body);
+  font-weight: 300;
+}
