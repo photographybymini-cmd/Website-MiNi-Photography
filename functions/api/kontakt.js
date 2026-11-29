@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: prüft Kontaktanfragen und leitet sie an Static Forms weiter.
 // Der Static-Forms-Schlüssel liegt nur hier als geheime Variable, nicht mehr im HTML.
+// Nach Änderung eines Secrets bei Cloudflare muss neu deployt werden, sonst gilt der alte Wert.
 import { verifySolution } from 'altcha-lib';
 import { deriveKey } from 'altcha-lib/algorithms/web/pbkdf2';
 
