@@ -45,9 +45,11 @@ export async function onRequestPost({ request, env }) {
   try {
     const res = await fetch(STATICFORMS_URL, { method: 'POST', body: weiter });
     const json = await res.json();
-    return antwort(Boolean(json.success), json.success ? 200 : 502);
-  } catch {
-    return antwort(false, 502);
+    if (!json.success) console.error('Static Forms lehnt ab:', json.error ?? res.status);
+    return antwort(Boolean(json.success), json.success ? 200 : 500);
+  } catch (err) {
+    console.error('Static Forms nicht erreichbar:', err);
+    return antwort(false, 500);
   }
 }
 
